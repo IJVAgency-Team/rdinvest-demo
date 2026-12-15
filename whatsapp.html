@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Simulador de Léa · RD Invest · demo IJV</title>
+<style>
+:root{--red:#9E0404;--red-d:#7d0303;--blue:#003F73;--ink:#1c2430;--mut:#5d6877;--line:#e1e6ec;--bg:#f4f6f9;--card:#fff;--ok:#0d7a4a;--warn:#b86e00}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Open Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45;overflow-x:hidden}
+img{max-width:100%;height:auto}
+.top{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:8px 24px;flex-wrap:wrap}
+.top img.lg{width:46px;height:46px;display:block}
+.rdi-nav{display:flex;gap:4px;flex-wrap:wrap}
+.rdi-nav a{color:#27313f;text-decoration:none;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;border:1px solid transparent}
+.rdi-nav a:hover{background:var(--bg)}
+.rdi-nav a.on{background:var(--red);color:#fff}
+.top .tag{margin-left:auto;font-size:12px;color:var(--mut)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:#fff;padding:6px 11px;font:700 12px inherit;font-family:inherit;color:var(--mut);cursor:pointer}
+.lang button.on{background:var(--blue);color:#fff}
+.wrap>*{min-width:0}
+.wrap{display:grid;grid-template-columns:280px minmax(340px,1fr) 330px;gap:20px;padding:20px 24px;max-width:1500px;margin:0 auto;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.pad{padding:14px 16px}
+h2{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:0 0 10px;font-weight:700}
+.esc{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit}
+.esc:hover{border-color:var(--blue)}
+.esc.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(158,4,4,.14);background:#fff7f7}
+.esc b{display:flex;gap:8px;align-items:center;font-size:13px}
+.esc i{font-style:normal;background:var(--blue);color:#fff;border-radius:6px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.esc.on i{background:var(--red)}
+.esc span{display:block;font-size:12.5px;color:var(--mut);margin-top:4px}
+.esc.live i{background:#0d7a4a}
+.stage{max-width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:7px;padding:8px 14px;font:700 13px inherit;font-family:inherit;cursor:pointer}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.modo{font-size:12.5px;color:var(--mut);text-align:center;max-width:372px}
+.modo b{color:var(--blue)}
+.phone{width:372px;max-width:100%;background:#0b141a;border-radius:34px;padding:11px;box-shadow:0 14px 40px rgba(20,40,70,.28)}
+.scr{background:#e9e2d6;border-radius:24px;overflow:hidden;height:660px;display:flex;flex-direction:column;position:relative}
+.wh{background:#075e54;color:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.av{width:36px;height:36px;border-radius:50%;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.av img{width:32px;height:32px}
+.wh b{font-size:14px;display:block;line-height:1.2}
+.wh small{font-size:11.5px;opacity:.85}
+.msgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:6px;background:#efe7db}
+.msgs>*,.thr>*{flex:none}
+.m{max-width:86%;padding:7px 9px 5px;border-radius:8px;font-size:14px;line-height:1.38;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.1);animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.m.in{align-self:flex-end;background:#d9fdd3}
+.m.out{align-self:flex-start;background:#fff}
+.m time{display:block;text-align:right;font-size:10.5px;color:#7b8794;margin-top:2px}
+.m.tpl{border-left:4px solid var(--red)}
+.badge{display:inline-block;background:#fdeaea;color:#7d0303;border-radius:4px;font-size:10.5px;padding:1px 6px;margin-bottom:4px;font-weight:700}
+.sysm{align-self:center;background:#e4eef7;color:#27506f;border-radius:8px;font-size:12px;padding:5px 10px;text-align:center;max-width:94%}
+.sysm.key{background:#fff3cf;color:#6a4a00;border:1px solid #f0d98a;font-weight:700}
+.gapm{align-self:center;background:#fff;color:#5d6877;border-radius:12px;font-size:11.5px;padding:3px 12px;border:1px solid #d6dbe1}
+.ref{align-self:center;width:92%;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.15);font-size:12.5px}
+.ref .h{background:var(--blue);color:#fff;padding:6px 10px;font-size:11.5px}
+.ref .b{padding:8px 10px}
+.ref .b b{display:block;font-size:13px}
+.ref .b span{color:var(--mut)}
+.typing{align-self:flex-start;background:#fff;border-radius:8px;padding:8px 12px;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+.typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:#98a2ad;margin:0 2px;animation:bl 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.cardx{align-self:center;width:95%;background:#fff;border-radius:9px;border:1px solid #cdd6df;overflow:hidden;font-size:12.5px;box-shadow:0 1px 3px rgba(0,0,0,.12);animation:pop .25s ease-out}
+.cardx .h{padding:7px 10px;font-size:11.5px;font-weight:700;color:#fff;background:var(--blue);display:flex;justify-content:space-between;gap:8px}
+.cardx.meta .h{background:#1877f2}
+.cardx.cal .h{background:#0d7a4a}
+.cardx.ae .h{background:var(--blue)}
+.cardx.camp .h{background:var(--red)}
+.cardx dl{margin:0;padding:8px 10px;display:grid;grid-template-columns:96px 1fr;gap:3px 8px}
+.cardx dt{color:var(--mut)}.cardx dd{margin:0;font-weight:700;min-width:0;word-wrap:break-word}
+.cardx .n{padding:0 10px 9px;color:var(--mut);font-size:11.5px}
+.prop{align-self:flex-start;width:84%;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.15);animation:pop .2s ease-out;font-size:12.5px}
+.prop .ph{height:110px;background:linear-gradient(135deg,#9E0404,#003F73) center/cover no-repeat}
+.prop .pb{padding:7px 10px 8px}
+.prop .pb b{display:block;font-size:13px}
+.prop .pb span{display:block;color:var(--mut)}
+.prop .pb a{display:block;color:#0b5cad;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.track{align-self:center;width:95%;background:#fff;border:1px solid #cdd6df;border-radius:9px;padding:9px 10px;font-size:12px;animation:pop .25s ease-out}
+.track .th{font-weight:700;font-size:11.5px;color:var(--red);margin-bottom:7px}
+.track ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.track li{text-align:center;font-size:10.5px;color:#8a95a0;border-top:4px solid #dfe4ea;padding-top:4px;line-height:1.2}
+.track li.fail{border-color:#c0392b;color:#c0392b;font-weight:700}
+.track li.done{border-color:#0d7a4a;color:#0d7a4a;font-weight:700}
+.track li.act{border-color:var(--red);color:var(--red);font-weight:700}
+.track li.cut{border-color:#9aa7b4;color:#9aa7b4;text-decoration:line-through}
+.inp{background:#f0f2f5;padding:8px;display:flex;gap:8px;align-items:center}
+.inp div,.inp input{flex:1;min-width:0;background:#fff;border-radius:20px;padding:9px 13px;color:#8a95a0;font:14px inherit;font-family:inherit;border:0;min-height:38px;outline:0}
+.inp input{color:var(--ink)}
+.inp .send{flex:none;width:38px;height:38px;border-radius:50%;background:#128c7e;border:0;color:#fff;cursor:pointer;font-size:16px}
+.inp .send:disabled{opacity:.5}
+.mail{background:#fff;height:100%;display:flex;flex-direction:column}
+.mail .mh{background:#f4f6f9;border-bottom:1px solid var(--line);padding:9px 12px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.mail .thr{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;background:#fafbfc}
+.em{border:1px solid var(--line);border-radius:8px;background:#fff;animation:pop .2s ease-out}
+.em .eh{padding:8px 11px;border-bottom:1px solid #edf0f3;font-size:12px;color:var(--mut)}
+.em .eh b{color:var(--ink);font-size:13px}
+.em .ebody{padding:10px 12px;font-size:13.5px;white-space:pre-wrap}
+.em.agente .eh{background:#fdf1f1}
+.wam{align-self:stretch;border:1px solid #cfe3d3;background:#f1faf2;border-radius:8px;padding:8px 11px;font-size:13px;animation:pop .2s ease-out}
+.wam small{display:block;color:#0d7a4a;font-weight:700;font-size:11px;margin-bottom:2px}
+.wide .phone{width:620px;background:#cfd8e2;border-radius:14px;padding:6px;box-shadow:0 8px 26px rgba(20,40,70,.18)}
+.wide .scr{background:#fff;border-radius:14px}
+.wide .cardx{width:100%;align-self:stretch}
+.wide .sysm{align-self:stretch;max-width:100%}
+.wide .modo{max-width:620px}
+.cap dl{margin:0;display:grid;grid-template-columns:104px 1fr;gap:6px 10px;font-size:13.5px}
+.cap dt{color:var(--mut)}
+.cap dd{margin:0;font-weight:700;min-height:20px;min-width:0;word-wrap:break-word}
+.cap dd.e{color:#b6c0ca;font-weight:400}
+.cap dd.flash{animation:fl 1.4s}
+@keyframes fl{0%{background:#fff3b0}100%{background:transparent}}
+.kpi{display:flex;gap:10px;margin-bottom:2px;width:372px;max-width:100%}
+.wide .kpi{width:620px}
+.kpi div{flex:1;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.kpi b{display:block;font-size:18px;color:var(--red)}
+.kpi span{font-size:11.5px;color:var(--mut)}
+.chip{display:inline-block;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:700;color:#fff;background:#9aa7b4}
+.chip.ok{background:#0d7a4a}.chip.warn{background:#b86e00}
+.foot{max-width:1500px;margin:0 auto;padding:0 24px 28px;color:var(--mut);font-size:12px}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+@media(max-width:1180px){.wrap{grid-template-columns:250px 1fr}.wrap>.cap-col{grid-column:1/-1}.wide .phone,.wide .kpi,.wide .modo{width:100%;max-width:100%}}
+@media(max-width:820px){
+  .top{padding:10px 14px}.top .tag{margin-left:0;width:100%}
+  .wrap{grid-template-columns:1fr;padding:12px 12px 20px;gap:14px}
+  .escs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .escs .esc{min-width:210px;margin:0;flex:none}
+  .scr{height:580px}
+  .phone{border-radius:26px}
+  .foot{padding:0 14px 24px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="lg" src="./assets/ugp9jwbzd7-rd.png" alt="RD Invest">
+  <div id="nav"></div>
+  <div class="lang" role="group" aria-label="Idioma de la interfaz"><button data-l="es" class="on">ES</button><button data-l="fr">FR</button></div>
+  <span class="tag" id="tag"></span>
+</header>
+
+<div class="wrap">
+  <aside class="card pad">
+    <h2 id="h-esc"></h2>
+    <div class="escs" id="escs"></div>
+    <p class="note" id="n-hor"></p>
+  </aside>
+  <main class="stage" id="stage">
+    <div class="kpi" id="kpi"></div>
+    <div class="phone"><div class="scr" id="scr"></div></div>
+    <div class="ctl" id="ctl"></div>
+    <div class="modo" id="modo"></div>
+  </main>
+  <aside class="card pad cap-col">
+    <h2 id="h-cap"></h2>
+    <div class="cap"><dl id="cap"></dl></div>
+    <p class="note" id="capnote"></p>
+  </aside>
+</div>
+<div class="foot" id="foot"></div>
+
+<script src="./config.js"></script>
+<script src="./demo-vivo.js"></script>
+<script src="./shared.js"></script>
+<script src="./live.js"></script>
+<script>
+(function(){
+'use strict';
+var qs = new URLSearchParams(location.search);
+var $ = function(id){ return document.getElementById(id); };
+var CFG = (window.RDINVEST_CONFIG && typeof window.RDINVEST_CONFIG==='object') ? window.RDINVEST_CONFIG : {};
+var CHAT_URL = typeof CFG.chat === 'string' ? CFG.chat : '';
+var MOCK = qs.get('mock') === '1' || !/^https?:$/.test(location.protocol) || !CHAT_URL;
+var R = window.RDI, P = R.P;
+var UI = (qs.get('ui') || (function(){ try{ return localStorage.getItem('rdi:ui'); }catch(e){ return null; } })() || 'es') === 'fr' ? 'fr' : 'es';
+
+/* ───────── Textos de la interfaz (ES / FR) ───────── */
+var D = {
+ tag:{es:"Demostración preparada por IJV Agency para RD Invest · datos y personas ficticios", fr:"Démonstration préparée par IJV Agency pour RD Invest · données et personnes fictives"},
+ esc:{es:"Escenarios", fr:"Scénarios"},
+ hor:{es:"Horario de los asesores (supuesto): lunes a sábado 9:00 a 18:00, hora de República Dominicana (UTC-4). A un cliente en Francia se le da también la hora de París (RD + 5 h en invierno).", fr:"Horaires des conseillers (hypothèse) : du lundi au samedi, 9h à 18h, heure de la République dominicaine (UTC-4). Pour un client en France, l'heure de Paris est aussi indiquée (RD + 5 h en hiver)."},
+ cap:{es:"Lo que Léa va capturando", fr:"Ce que Léa capte"},
+ capnote:{es:"Un dato por mensaje. Lo que el formulario ya trae no se vuelve a preguntar. Todo se escribe en tu AlterEstate.", fr:"Une donnée par message. Ce que le formulaire fournit déjà n'est pas redemandé. Tout est écrit dans votre AlterEstate."},
+ pend:{es:"por capturar", fr:"à capter"},
+ play:{es:"Reproducir escenario", fr:"Lancer le scénario"}, pause:{es:"Pausar", fr:"Pause"}, cont:{es:"Continuar", fr:"Continuer"}, again:{es:"Ver de nuevo", fr:"Revoir"},
+ next:{es:"Siguiente mensaje", fr:"Message suivant"}, reset:{es:"Reiniciar", fr:"Recommencer"}, speed:{es:"Velocidad", fr:"Vitesse"},
+ modo:{es:"<b>Guion de muestra</b> · conversación simulada, sin IA, no es un canal real", fr:"<b>Scénario de démonstration</b> · conversation simulée, sans IA, pas un canal réel"},
+ live:{es:"Escríbele tú", fr:"Écrivez-lui vous-même"}, livesub:{es:"Prueba a Léa con tus propias frases", fr:"Testez Léa avec vos propres phrases"},
+ livemock:{es:"<b>Modo sin IA</b> · respuestas guionadas mínimas (el modo en vivo se conecta con la IA real)", fr:"<b>Mode sans IA</b> · réponses scénarisées minimales (le mode en direct se connecte à l'IA réelle)"},
+ livereal:{es:"<b>IA en vivo</b> · la Léa real de la demo; no promete rentabilidad", fr:"<b>IA en direct</b> · la vraie Léa de la démo ; elle ne promet aucune rentabilité"},
+ livefall:{es:"<b>Guion de muestra</b> · Léa real no respondió a tiempo", fr:"<b>Scénario de démonstration</b> · la vraie Léa n'a pas répondu à temps"},
+ ph:{es:"Escribe como lo haría un cliente", fr:"Écrivez comme le ferait un client"},
+ foot:{es:"Léa no promete rentabilidad, exención de impuestos, financiamiento aprobado ni fechas de entrega que no estén publicadas. Las propiedades y precios «desde» salen del catálogo real de rdinvestinmobiliaria.com. Nombres, teléfonos y fechas son de ejemplo. Complementa tu AlterEstate; no lo reemplaza.", fr:"Léa ne promet ni rentabilité, ni exonération fiscale, ni financement accordé, ni dates de livraison non publiées. Les biens et prix « à partir de » proviennent du catalogue réel de rdinvestinmobiliaria.com. Noms, téléphones et dates sont fictifs. Elle complète votre AlterEstate ; elle ne le remplace pas."},
+ aeSub:{es:"Lo escribe en tu AlterEstate", fr:"Écrit dans votre AlterEstate"},
+ f_nombre:{es:"Contacto", fr:"Contact"}, f_idioma:{es:"Idioma", fr:"Langue"}, f_origen:{es:"Origen", fr:"Origine"}, f_intent:{es:"¿Invertir o vivir?", fr:"Investir ou habiter ?"},
+ f_presu:{es:"Presupuesto", fr:"Budget"}, f_zona:{es:"Zona", fr:"Zone"}, f_plazo:{es:"Plazo", fr:"Délai"}, f_props:{es:"Propiedades", fr:"Biens"},
+ f_asesor:{es:"Asignado a", fr:"Assigné à"}, f_cita:{es:"Cita", fr:"Rendez-vous"}, f_etapa:{es:"Etapa", fr:"Étape"},
+ k_canal:{es:"Canal", fr:"Canal"}, k_asig:{es:"Asignación", fr:"Attribution"}, k_etapa:{es:"Etapa", fr:"Étape"}, k_notas:{es:"Notas", fr:"Notes"}, k_atrib:{es:"Atribución", fr:"Attribution"},
+ k_cuando:{es:"Cuándo", fr:"Quand"}, k_asesor:{es:"Asesor", fr:"Conseiller"}, k_tipo:{es:"Tipo", fr:"Type"}, k_cal:{es:"Calendario", fr:"Agenda"},
+ form_h:{es:"Formulario de Meta", fr:"Formulaire Meta"}, form_s:{es:"4 preguntas + contacto", fr:"4 questions + contact"},
+ ref_h:{es:"Respondió a un anuncio de RD Invest", fr:"Répondu à une annonce de RD Invest"},
+ resumen:{es:"Resumen para el asesor", fr:"Résumé pour le conseiller"}
+};
+var T = function(k){ var o = D[k]; return o ? (o[UI]||o.es) : k; };
+var L = function(x){ return (x && typeof x==='object') ? (x[UI]||x.es) : x; };
+var FIELDS = [['nombre','f_nombre'],['idioma','f_idioma'],['origen','f_origen'],['intent','f_intent'],['presu','f_presu'],['zona','f_zona'],['plazo','f_plazo'],['props','f_props'],['asesor','f_asesor'],['cita','f_cita'],['etapa','f_etapa']];
+
+/* ───────── Guiones (deterministas, sin IA) ───────── */
+var S = {};
+function e2(es,fr){ return {es:es, fr:fr}; }
+var DAY = function(es,fr){ return e2(es,fr); };
+
+/* A — francés, formulario Meta */
+S.A = { key:'A', canal:'wa', tt:e2("Lead nuevo en francés (formulario de Meta)","Nouveau lead en français (formulaire Meta)"), sub:e2("Escribe en 38 s · hora de RD y de París · cita con Fednica","Écrit en 38 s · décalage horaire géré · rendez-vous avec Fednica"),
+ numero:"RD Invest", kpi:{es:["38 s","primera respuesta","1","cita agendada sola"],fr:["38 s","première réponse","1","rendez-vous pris seul"]},
+ lead:{ id:'sim-A', nombre:'Antoine Rousseau', idioma:'FR', pais:'Francia (Lyon)', tel:'+33 6 55 55 01 31', origen:'Anuncio Meta · Punta Cana FR', intent:'Inversión', presupuesto:'150-200 mil USD', zona:'Punta Cana', plazo:'6 meses', asesor:'Fednica Kola', estado:'Cita agendada', toque:null, resumen:'Quiere invertir en Punta Cana con 150-200 mil USD en 6 meses. Prefiere villa o apartamento grande para uso familiar. Le interesaron las villas de #1065. Videollamada con Fednica Kola, jueves 10:00 RD / 15:00 París.' },
+ steps:[
+ {k:'sys',text:e2("Formulario de Meta recibido a las 20:10 en París · 14:10 en RD","Formulaire Meta reçu à 20h10 à Paris · 14h10 en RD"),key:1},
+ {k:'card',v:'meta',head:e2("Formulario de Meta","Formulaire Meta"),sub:e2("anuncio Punta Cana FR","annonce Punta Cana FR"),rows:[[e2("Nombre","Nom"),"Antoine Rousseau"],[e2("¿Invertir o vivir?","Investir ou habiter ?"),e2("Invertir","Investir")],[e2("Presupuesto","Budget"),"150 000 – 200 000 USD"],[e2("Zona","Zone"),"Punta Cana"],[e2("Plazo","Délai"),e2("6 meses","6 mois")],[e2("Teléfono","Téléphone"),"+33 6 55 55 01 31"]],
+   cap:{nombre:"Antoine Rousseau",idioma:"FR",origen:"Meta · formulario",intent:e2("Invertir","Investir"),presu:"150-200 mil USD",zona:"Punta Cana",plazo:e2("6 meses","6 mois")}},
+ {k:'sys',text:e2("Léa escribe a los 38 s. Antes: un asesor tardaba horas, o nunca.","Léa écrit après 38 s. Avant : un conseiller mettait des heures, ou jamais.")},
+ {k:'tpl',t:"20:11",nota:e2("Plantilla de WhatsApp aprobada por Meta · primer contacto","Modèle WhatsApp approuvé par Meta · premier contact"),text:"Bonjour Antoine, ici Léa, l'assistante virtuelle de RD Invest (je suis une IA). J'ai bien reçu votre demande : vous souhaitez investir à Punta Cana, avec un budget entre 150 000 et 200 000 USD, d'ici 6 mois. C'est bien cela ?"},
+ {k:'in',t:"20:13",text:"Oui, c'est exact. Je suis à Lyon."},
+ {k:'out',t:"20:13",text:"Parfait, merci Antoine. Je ne vous reposerai pas les questions du formulaire. Quel type de bien avez-vous en tête : appartement ou villa ?"},
+ {k:'in',t:"20:14",text:"Plutôt une villa, ou un grand appartement. Pour venir en famille quelques semaines par an."},
+ {k:'out',t:"20:14",text:"Très bien. Voici trois biens réels à Punta Cana dans votre budget (prix « à partir de », en USD) :"},
+ {k:'props',items:[{id:1065,t:"Villas familiales · Punta Cana",s:"3 chambres · prêtes · dès 145 000 USD"},{id:1096,t:"Villa · Punta Cana",s:"2 chambres · en construction · dès 180 000 USD"},{id:1080,t:"Appartement · Bávaro",s:"1 chambre · en construction · dès 168 500 USD"}],cap:{props:"#1065 · #1096 · #1080"}},
+ {k:'in',t:"20:16",text:"La première m'intéresse. Mais je voudrais en parler avec quelqu'un avant de m'engager."},
+ {k:'out',t:"20:16",text:"C'est tout à fait normal. Je ne peux pas vous donner de chiffres de rentabilité ni de dates de livraison non publiées : un conseiller vous répondra précisément. Je vous propose une visio de 30 minutes avec Fednica Kola, de notre équipe francophone. Jeudi à 15h (heure de Paris), cela vous conviendrait ?"},
+ {k:'in',t:"20:17",text:"Oui, jeudi 15h, parfait."},
+ {k:'card',v:'cal',head:e2("Cita en Google Calendar · Fednica Kola","Rendez-vous Google Calendar · Fednica Kola"),sub:e2("agenda del asesor","agenda du conseiller"),rows:[[e2("Cuándo","Quand"),e2("jue 10:00 RD · 15:00 París","jeu 10h00 RD · 15h00 Paris")],[e2("Tipo","Type"),e2("Videollamada de 30 min","Visio de 30 min")],[e2("Invitado","Invité"),"Antoine Rousseau"]],cap:{asesor:"Fednica Kola",cita:e2("Jue 10:00 RD / 15:00 París","Jeu 10h RD / 15h Paris")}},
+ {k:'out',t:"20:18",text:"C'est noté, Antoine. Fednica vous attend jeudi à 15h (heure de Paris), soit 10h en République dominicaine. Vous recevrez le lien de la visio par e-mail et ici même. Bonne soirée !"},
+ {k:'card',v:'ae',head:e2("Lead creado en AlterEstate · asignado a Fednica Kola","Lead créé dans AlterEstate · assigné à Fednica Kola"),sub:e2("vía API","via API"),rows:[[e2("Canal","Canal"),"Meta Form · WhatsApp"],[e2("Asignación","Attribution"),e2("round robin del equipo francés","round robin de l'équipe francophone")],[e2("Etapa","Étape"),e2("Cita agendada (videollamada)","Rendez-vous pris (visio)")],[e2("Notas","Notes"),e2("Calificación completa + resumen de la conversación","Qualification complète + résumé de la conversation")],[e2("Atribución","Attribution"),e2("campaña y formulario de Meta","campagne et formulaire Meta")]],cap:{etapa:e2("Cita agendada","RDV pris")},persist:1}
+ ]};
+
+/* B — dos llamadas sin respuesta → seguimiento automático (francés) */
+S.B = { key:'B', canal:'wa', tt:e2("2 llamadas sin respuesta → seguimiento automático","2 appels sans réponse → relance automatique"), sub:e2("Entra solo a la secuencia · tope de 3 toques · cita con Withney","Entre seul dans la séquence · 3 relances maximum · rendez-vous avec Withney"),
+ numero:"RD Invest", kpi:{es:["2","llamadas sin respuesta","0","acciones manuales"],fr:["2","appels sans réponse","0","action manuelle"]},
+ lead:{ id:'sim-B', nombre:'Julie Laurent', idioma:'FR', pais:'Martinica', tel:'+596 696 55 01 32', origen:'Anuncio Meta · Punta Cana FR', intent:'Inversión', presupuesto:'100-130 mil USD', zona:'Punta Cana', plazo:'3 meses', asesor:'Withney Breleur', estado:'Reactivado · cita agendada', toque:2, resumen:'2 llamadas sin respuesta; entró al seguimiento automático y respondió en el toque 2. Interesada en el proyecto en planos #1095. Videollamada con Withney Breleur el viernes 11:00 (hora RD = Martinica).' },
+ steps:[
+ {k:'sys',text:e2("Lunes 16:20 RD · formulario de Meta recibido · asignado a Withney Breleur","Lundi 16h20 RD · formulaire Meta reçu · assigné à Withney Breleur")},
+ {k:'card',v:'meta',head:e2("Formulario de Meta","Formulaire Meta"),sub:e2("anuncio Punta Cana FR","annonce Punta Cana FR"),rows:[[e2("Nombre","Nom"),"Julie Laurent"],[e2("¿Invertir o vivir?","Investir ou habiter ?"),e2("Invertir","Investir")],[e2("Presupuesto","Budget"),"100 000 – 130 000 USD"],[e2("Zona","Zone"),"Punta Cana"],[e2("Plazo","Délai"),e2("3 meses","3 mois")]],cap:{nombre:"Julie Laurent",idioma:"FR",origen:"Meta · formulario",intent:e2("Invertir","Investir"),presu:"100-130 mil USD",zona:"Punta Cana",plazo:e2("3 meses","3 mois"),asesor:"Withney Breleur"}},
+ {k:'track',n:1},
+ {k:'gap',text:e2("Martes 10:15","Mardi 10h15")},
+ {k:'track',n:2},
+ {k:'sys',key:1,text:e2("2.ª llamada sin respuesta → entra SOLO al seguimiento automático. Nadie tiene que acordarse.","2e appel sans réponse → entre TOUT SEUL dans la relance automatique. Personne n'a à y penser.")},
+ {k:'tpl',t:"Mar 10:16",nota:e2("Plantilla WhatsApp aprobada · toque 1 de 3 · día 0","Modèle WhatsApp approuvé · relance 1 sur 3 · jour 0"),text:"Bonjour Julie, ici Léa, l'assistante virtuelle de RD Invest. Notre conseillère Withney a essayé de vous joindre au sujet de votre projet à Punta Cana. Souhaitez-vous que nous choisissions ensemble un moment pour en parler ? Il suffit de répondre ici."},
+ {k:'mailx',head:e2("Correo enviado · toque 1 (mismo día)","E-mail envoyé · relance 1 (même jour)"),rows:[[e2("Asunto","Objet"),"Votre projet à Punta Cana · RD Invest"],[e2("Texto","Texte"),"Bonjour Julie, nous n'avons pas pu vous joindre par téléphone. Voici comment avancer : répondez à ce message ou choisissez un créneau en visio."]]},
+ {k:'track',n:3},
+ {k:'gap',text:e2("Pasan 2 días sin respuesta","Deux jours sans réponse")},
+ {k:'tpl',t:"Jeu 10:30",nota:e2("Plantilla WhatsApp aprobada · toque 2 de 3 · día 2","Modèle WhatsApp approuvé · relance 2 sur 3 · jour 2"),text:"Bonjour Julie, je me permets de vous relancer : j'ai sélectionné deux projets à Punta Cana dans la fourchette que vous avez indiquée. Si l'un d'eux vous plaît, répondez-moi et je vous réserve un créneau en visio avec Withney."},
+ {k:'track',n:4},
+ {k:'in',t:"Jeu 11:48",text:"Bonjour, désolée, j'étais en déplacement. Oui, je suis toujours intéressée."},
+ {k:'sys',key:1,text:e2("Julie respondió: se abre una ventana de 24 h y Léa retoma sin plantilla. El toque 3 (día 5) se cancela.","Julie a répondu : une fenêtre de 24 h s'ouvre et Léa reprend sans modèle. La relance 3 (jour 5) est annulée.")},
+ {k:'track',n:5},
+ {k:'out',t:"Jeu 11:48",text:"Merci pour votre retour, Julie, et pas de souci ! Voici deux projets proches de votre fourchette de 100 000 à 130 000 USD (prix « à partir de ») :"},
+ {k:'props',items:[{id:1095,t:"Projet économique · Punta Cana",s:"2 chambres · sur plans · dès 77 000 USD"},{id:1044,t:"Appartement · Vista Cana",s:"1 chambre · prêt · dès 125 000 USD"}],cap:{props:"#1095 · #1044"}},
+ {k:'in',t:"Jeu 11:50",text:"Celui sur plans, plutôt."},
+ {k:'out',t:"Jeu 11:50",text:"Très bien. Withney Breleur peut vous expliquer les étapes en visio de 30 minutes. Vendredi à 11h (heure de la Martinique, identique à la République dominicaine), cela vous irait ?"},
+ {k:'in',t:"Jeu 11:51",text:"Vendredi 11h, ok."},
+ {k:'card',v:'cal',head:e2("Cita en Google Calendar · Withney Breleur","Rendez-vous Google Calendar · Withney Breleur"),sub:e2("agenda del asesor","agenda du conseiller"),rows:[[e2("Cuándo","Quand"),e2("vie 11:00 RD (= Martinica)","ven 11h00 RD (= Martinique)")],[e2("Tipo","Type"),e2("Videollamada de 30 min","Visio de 30 min")],[e2("Invitada","Invitée"),"Julie Laurent"]],cap:{cita:e2("Vie 11:00 RD","Ven 11h RD")}},
+ {k:'out',t:"Jeu 11:52",text:"C'est noté, Julie. Withney vous contactera vendredi à 11h en visio ; le lien arrive par e-mail. À vendredi !"},
+ {k:'card',v:'ae',head:e2("Lead actualizado en AlterEstate · reactivado","Lead mis à jour dans AlterEstate · réactivé"),sub:e2("vía API","via API"),rows:[[e2("Etapa","Étape"),e2("de «Sin contacto» a «Cita agendada»","de « Sans contact » à « Rendez-vous pris »")],[e2("Notas","Notes"),e2("Entró al seguimiento tras 2 llamadas; respondió en el toque 2","Entré en relance après 2 appels ; a répondu à la relance 2")],[e2("Asesor","Conseiller"),"Withney Breleur"]],cap:{etapa:e2("Cita agendada","RDV pris")},persist:1}
+ ]};
+
+/* C — español, no califica todavía */
+S.C = { key:'C', canal:'wa', tt:e2("Lead en español que aún no califica","Lead hispanophone qui ne qualifie pas encore"), sub:e2("Léa no lo pasa a un asesor: lo deja en nutrición","Léa ne le transmet pas à un conseiller : il passe en nutrition"),
+ numero:"RD Invest", kpi:{es:["0","asesores distraídos","1","lead en nutrición"],fr:["0","conseiller dérangé","1","lead en nutrition"]},
+ lead:{ id:'sim-C', nombre:'Yuderkis Peña', idioma:'ES', pais:'República Dominicana', tel:'+1 809 555 01 33', origen:'Anuncio Meta · Santo Domingo', intent:'Vivir', presupuesto:'Hasta 50 mil USD', zona:'Santo Domingo', plazo:'Próximo año', asesor:'—', estado:'Nutrición', toque:null, resumen:'Quiere comprar para vivir (familia de 4, 3 habitaciones). Presupuesto por debajo de lo publicado (desde US$ 61,600). Sigue ahorrando. En nutrición mensual; sin asesor asignado.' },
+ steps:[
+ {k:'sys',text:e2("Formulario de Meta recibido · 19:42 RD","Formulaire Meta reçu · 19h42 RD")},
+ {k:'card',v:'meta',head:e2("Formulario de Meta","Formulaire Meta"),sub:e2("anuncio Santo Domingo","annonce Saint-Domingue"),rows:[[e2("Nombre","Nom"),"Yuderkis Peña"],[e2("¿Invertir o vivir?","Investir ou habiter ?"),e2("Vivir","Habiter")],[e2("Presupuesto","Budget"),e2("Menos de 50 000 USD","Moins de 50 000 USD")],[e2("Zona","Zone"),"Santo Domingo"],[e2("Plazo","Délai"),e2("Próximo año","L'année prochaine")]],cap:{nombre:"Yuderkis Peña",idioma:"ES",origen:"Meta · formulario",intent:e2("Vivir","Habiter"),presu:e2("Hasta 50 mil USD","Jusqu'à 50 000 USD"),zona:"Santo Domingo",plazo:e2("Próximo año","L'année prochaine")}},
+ {k:'tpl',t:"19:43",nota:e2("Plantilla de WhatsApp aprobada por Meta · primer contacto","Modèle WhatsApp approuvé par Meta · premier contact"),text:"Hola Yuderkis, soy Léa, asistente virtual de RD Invest (soy una IA). Recibí tu solicitud: quieres comprar para vivir en Santo Domingo, con un presupuesto de hasta 50,000 USD y para el año próximo. ¿Es correcto?"},
+ {k:'in',t:"19:50",text:"Sí, así mismo. Es para mi familia"},
+ {k:'out',t:"19:50",text:"Gracias, Yuderkis. ¿Cuántas habitaciones necesitas?"},
+ {k:'in',t:"19:51",text:"Tres, somos cuatro en casa"},
+ {k:'out',t:"19:51",text:"Te soy sincera: lo más económico que tenemos publicado en Santo Domingo Este empieza en US$ 61,600, un poco por encima de tu presupuesto. Te muestro lo más cercano (precios «desde», en USD):"},
+ {k:'props',items:[{id:1052,t:"Boca Chica · Santo Domingo Este",s:"3 habitaciones · en planos · desde US$ 61,600"},{id:1090,t:"Ciudad Modelo",s:"3 habitaciones · en planos · desde US$ 69,100"}],cap:{props:"#1052 · #1090"}},
+ {k:'in',t:"19:53",text:"Uy, está un poquito por encima. Todavía estoy ahorrando"},
+ {k:'out',t:"19:53",text:"Normal, y qué bueno que lo veas con tiempo. En vez de ponerte a hablar con un asesor ahora, te propongo esto: te escribo una vez al mes con proyectos nuevos y cambios de precio, y si tu presupuesto o tu plazo cambian, me avisas y te conecto con un asesor. ¿Te parece?"},
+ {k:'in',t:"19:54",text:"Sí, me parece bien"},
+ {k:'out',t:"19:54",text:"Listo, Yuderkis. Te escribo el mes próximo. Si quieres dejar de recibir mensajes, responde BAJA."},
+ {k:'sys',key:1,text:e2("Léa NO pasó el lead a un asesor: el equipo no pierde tiempo con alguien que hoy no puede comprar.","Léa n'a PAS transmis le lead à un conseiller : l'équipe ne perd pas de temps avec quelqu'un qui ne peut pas acheter aujourd'hui.")},
+ {k:'card',v:'ae',head:e2("Lead creado en AlterEstate · etapa «Nutrición»","Lead créé dans AlterEstate · étape « Nutrition »"),sub:e2("sin asesor","sans conseiller"),rows:[[e2("Canal","Canal"),"Meta Form · WhatsApp"],[e2("Asignación","Attribution"),e2("ninguna (no califica todavía)","aucune (ne qualifie pas encore)")],[e2("Etapa","Étape"),e2("Nutrición · contenido mensual","Nutrition · contenu mensuel")],[e2("Regla","Règle"),e2("Si sube el presupuesto o adelanta el plazo, vuelve a «Calificado» y se asigna por round robin","Si le budget monte ou le délai se rapproche, il repasse en « Qualifié » et est assigné en round robin")]],cap:{asesor:"—",etapa:e2("Nutrición","Nutrition")},persist:1},
+ {k:'sys',text:e2("Panel del dueño: +1 lead en nutrición (no cuenta como cita perdida).","Tableau de bord du dirigeant : +1 lead en nutrition (ne compte pas comme rendez-vous perdu).")}
+ ]};
+
+/* D — inglés, inversor */
+S.D = { key:'D', canal:'wa', tt:e2("Inversor en inglés (pregunta por Airbnb)","Investisseur anglophone (question sur Airbnb)"), sub:e2("Léa no inventa rentabilidad · videollamada con Luz Soto","Léa n'invente aucune rentabilité · visio avec Luz Soto"),
+ numero:"RD Invest", kpi:{es:["0","cifras de rentabilidad inventadas","1","videollamada con Luz"],fr:["0","chiffre de rentabilité inventé","1","visio avec Luz"]},
+ lead:{ id:'sim-D', nombre:'James Carter', idioma:'EN', pais:'Canadá (Toronto)', tel:'+1 416 555 01 34', origen:'Anuncio Meta · Punta Cana EN', intent:'Inversión', presupuesto:'300-500 mil USD', zona:'Punta Cana', plazo:'6 meses', asesor:'Luz Soto', estado:'Cita agendada', toque:null, resumen:'Inversor de Toronto. Preguntó por rentabilidad de alquiler turístico: no se dieron cifras. Le gustó #1102 (frente a la playa, listo). Videollamada con Luz Soto, viernes 11:00 RD / 10:00 Toronto.' },
+ steps:[
+ {k:'ref',t:"14:02",title:"Punta Cana: ready-to-move-in properties",sub:"Meta ad · Punta Cana EN"},
+ {k:'in',t:"14:02",text:"Hi, saw your ad. What kind of Airbnb returns can I expect in Punta Cana?",cap:{idioma:"EN",origen:"Meta · click-to-WhatsApp"}},
+ {k:'out',t:"14:02",text:"Hi! I'm Léa, RD Invest's virtual assistant (an AI). Good question, and I want to be upfront: I can't quote rental returns or Airbnb income, because none are published and I won't make up numbers. What I can do is show you real properties and connect you with an advisor who can walk you through it. May I have your name?"},
+ {k:'in',t:"14:03",text:"James Carter, from Toronto",cap:{nombre:"James Carter"}},
+ {k:'out',t:"14:03",text:"Nice to meet you, James. Are you looking to invest, or also to live there part of the year?"},
+ {k:'in',t:"14:04",text:"Mostly invest. Maybe a few weeks a year for myself",cap:{intent:e2("Invertir (+ uso propio)","Investir (+ usage perso)")}},
+ {k:'out',t:"14:04",text:"Got it. What budget range do you have in mind, in USD?"},
+ {k:'in',t:"14:05",text:"Around 300 to 500k",cap:{presu:"300-500 mil USD"}},
+ {k:'out',t:"14:05",text:"Thanks. And in what timeframe would you like to buy?"},
+ {k:'in',t:"14:06",text:"Within six months",cap:{plazo:e2("6 meses","6 mois"),zona:"Punta Cana"}},
+ {k:'out',t:"14:06",text:"Here are two real options in Punta Cana (prices are “from”, in USD). Both are already built, so you can see them as they are:"},
+ {k:'props',items:[{id:1102,t:"Beachfront · Punta Cana",s:"1 bedroom · ready · from US$ 349,000"},{id:1065,t:"Family villas · Punta Cana",s:"3 bedrooms · ready · from US$ 145,000"}],cap:{props:"#1102 · #1065"}},
+ {k:'in',t:"14:08",text:"The beachfront one looks great. Can someone explain the rental side properly?"},
+ {k:'out',t:"14:08",text:"Of course. I'd suggest a 30-minute video call with Luz Soto from our team. She can explain how rentals work and what is and isn't published. Would Friday at 11:00 AM (Dominican Republic time) work? That's 10:00 AM in Toronto."},
+ {k:'in',t:"14:09",text:"Friday 10 Toronto is perfect"},
+ {k:'card',v:'cal',head:e2("Cita en Google Calendar · Luz Soto","Rendez-vous Google Calendar · Luz Soto"),sub:e2("agenda del asesor","agenda du conseiller"),rows:[[e2("Cuándo","Quand"),e2("vie 11:00 RD · 10:00 Toronto","ven 11h00 RD · 10h00 Toronto")],[e2("Tipo","Type"),e2("Videollamada de 30 min","Visio de 30 min")],[e2("Invitado","Invité"),"James Carter"]],cap:{asesor:"Luz Soto",cita:e2("Vie 11:00 RD / 10:00 Toronto","Ven 11h RD / 10h Toronto")}},
+ {k:'out',t:"14:10",text:"Done, James. Luz will meet you on video on Friday at 10:00 AM Toronto time. You'll get the link by email and here."},
+ {k:'card',v:'ae',head:e2("Lead creado en AlterEstate · asignado a Luz Soto","Lead créé dans AlterEstate · assigné à Luz Soto"),sub:e2("vía API","via API"),rows:[[e2("Canal","Canal"),"WhatsApp · Meta Ads (EN)"],[e2("Asignación","Attribution"),e2("equipo español (inglés → español: supuesto por confirmar)","équipe hispanophone (anglais → espagnol : hypothèse à confirmer)")],[e2("Etapa","Étape"),e2("Cita agendada (videollamada)","Rendez-vous pris (visio)")],[e2("Notas","Notes"),e2("«No se dieron cifras de rentabilidad»","« Aucun chiffre de rentabilité donné »")]],cap:{etapa:e2("Cita agendada","RDV pris")},persist:1}
+ ]};
+
+/* E — reactivación por lotes (canal mixto) */
+function rowsCosto(){
+  var T_ = R.TARIFAS, n = 2000, waAll = n*T_.wa_marketing, mail = n/1000*T_.email_por_mil, clic = 118, waSel = clic*T_.wa_marketing, hib = mail+waSel;
+  var n8 = 8000, wa8 = n8*T_.wa_marketing, hib8 = n8/1000*T_.email_por_mil + (clic/n*n8)*T_.wa_marketing;
+  return [
+   [e2("Lote 1 · 2 000 leads","Lot 1 · 2 000 leads"), ""],
+   [e2("Todo por WhatsApp (en frío)","Tout par WhatsApp (à froid)"), R.usd2(waAll)],
+   [e2("Correo a los 2 000","E-mail aux 2 000"), R.usd2(mail)],
+   [e2("+ WhatsApp solo a quienes hicieron clic (118)","+ WhatsApp seulement à ceux qui ont cliqué (118)"), R.usd2(waSel)],
+   [e2("Total combinado","Total combiné"), R.usd2(hib)],
+   [e2("Base completa (~8 000)","Base complète (~8 000)"), e2("WhatsApp en frío "+R.usd(wa8)+" · combinado "+R.usd(hib8),"WhatsApp à froid "+R.usd(wa8)+" · combiné "+R.usd(hib8))],
+   [e2("Tarifas","Tarifs"), e2("ESTIMADO (WhatsApp "+R.usd2(T_.wa_marketing)+"/msg · correo US$ "+T_.email_por_mil.toFixed(2)+" por mil) · por confirmar","ESTIMATION (WhatsApp "+R.usd2(T_.wa_marketing)+"/msg · e-mail "+T_.email_por_mil.toFixed(2)+" US$ le mille) · à confirmer")]
+  ];
+}
+S.E = { key:'E', canal:'mail', tt:e2("Reactivación de la base (~8 000 leads)","Réactivation de la base (~8 000 leads)"), sub:e2("Correo masivo + WhatsApp solo a quien responde · costo estimado por canal","E-mail en masse + WhatsApp seulement à ceux qui répondent · coût estimé par canal"),
+ numero:"RD Invest · campaña", kpi:{es:["2","citas del lote 1","~US$ 6","por cita (estimado)"],fr:["2","rendez-vous du lot 1","~6 US$","par rendez-vous (estimé)"]},
+ lead:{ id:'sim-E', nombre:'Hélène Garnier', idioma:'FR', pais:'Francia', tel:'+33 6 55 55 01 35', origen:'Reactivación · base antigua', intent:'Inversión', presupuesto:'150-200 mil USD', zona:'Punta Cana', plazo:'6 meses', asesor:'Fednica Kola', estado:'Reactivado · cita agendada', toque:null, resumen:'Lead de hace 14 meses reactivado por correo. Sigue interesada en Punta Cana. Cita con Fednica Kola el lunes 10:00 RD / 15:00 París.' },
+ steps:[
+ {k:'sys',key:1,text:e2("Base de ~8 000 leads antiguos en AlterEstate, segmentada por idioma, zona y antigüedad. Se reactiva por LOTES.","Base d'environ 8 000 anciens leads dans AlterEstate, segmentée par langue, zone et ancienneté. Réactivation par LOTS.")},
+ {k:'card',v:'camp',head:e2("Lote 1 · correo (canal barato y masivo)","Lot 1 · e-mail (canal bon marché et massif)"),sub:e2("ejemplo","exemple"),rows:[[e2("Leads del lote","Leads du lot"),"2 000"],[e2("Idiomas","Langues"),e2("FR 1 380 · ES 480 · EN 140","FR 1 380 · ES 480 · EN 140")],[e2("Enviados","Envoyés"),"2 000"],[e2("Abiertos","Ouverts"),"460 (23 %)"],[e2("Clics","Clics"),"118"],[e2("Respuestas","Réponses"),"21"]]},
+ {k:'card',v:'camp',head:e2("Costo estimado por canal","Coût estimé par canal"),sub:e2("estimado","estimé"),rows:rowsCosto},
+ {k:'sys',text:e2("Regla: WhatsApp solo a quien abre, hace clic o responde. 8 000 mensajes en frío bajarían la calificación del número. Tope: 3 toques.","Règle : WhatsApp seulement à ceux qui ouvrent, cliquent ou répondent. 8 000 messages à froid dégraderaient la note du numéro. Maximum : 3 relances.")},
+ {k:'mail',dir:'in',t:"Lun 08:41",from:"Hélène Garnier <h.garnier@exemple.fr>",to:"Léa · RD Invest",subj:"Re : Du nouveau à Punta Cana",body:"Bonjour,\n\nOui, je suis toujours intéressée par un investissement à Punta Cana. Mon budget n'a pas beaucoup changé.\n\nHélène Garnier",cap:{nombre:"Hélène Garnier",idioma:"FR",origen:e2("Reactivación · correo","Réactivation · e-mail"),intent:e2("Invertir","Investir"),zona:"Punta Cana"}},
+ {k:'mail',dir:'out',t:"Lun 08:42",from:"Léa · RD Invest <lea@rdinvest.example>",to:"Hélène Garnier",subj:"Re : Du nouveau à Punta Cana",body:"Bonjour Hélène,\n\nMerci de votre réponse ! Je suis Léa, l'assistante virtuelle de RD Invest (une IA). Pour bien vous orienter : votre budget est-il toujours d'environ 150 000 à 200 000 USD ?\n\nBien cordialement,\nLéa · RD Invest"},
+ {k:'mail',dir:'in',t:"Lun 08:50",from:"Hélène Garnier <h.garnier@exemple.fr>",to:"Léa · RD Invest",subj:"Re : Du nouveau à Punta Cana",body:"Oui, c'est cela. Et plutôt dans les 6 mois.",cap:{presu:"150-200 mil USD",plazo:e2("6 meses","6 mois")}},
+ {k:'mail',dir:'out',t:"Lun 08:51",from:"Léa · RD Invest <lea@rdinvest.example>",to:"Hélène Garnier",subj:"Re : Du nouveau à Punta Cana",body:"Parfait. Je vous propose une visio de 30 minutes avec Fednica Kola, de notre équipe francophone, lundi prochain à 15h (heure de Paris), soit 10h en République dominicaine. Cela vous convient-il ?\n\nBien cordialement,\nLéa"},
+ {k:'mail',dir:'in',t:"Lun 09:02",from:"Hélène Garnier <h.garnier@exemple.fr>",to:"Léa · RD Invest",subj:"Re : Du nouveau à Punta Cana",body:"Lundi 15h, parfait."},
+ {k:'card',v:'cal',head:e2("Cita 1 · Google Calendar · Fednica Kola","Rendez-vous 1 · Google Calendar · Fednica Kola"),sub:e2("agenda del asesor","agenda du conseiller"),rows:[[e2("Cuándo","Quand"),e2("lun 10:00 RD · 15:00 París","lun 10h00 RD · 15h00 Paris")],[e2("Invitada","Invitée"),"Hélène Garnier"]],cap:{asesor:"Fednica Kola",cita:e2("Lun 10:00 RD / 15:00 París","Lun 10h RD / 15h Paris")}},
+ {k:'wam',who:"in",t:"Lun 09:20",text:"Hola, vi el correo. Sigo buscando algo en Punta Cana, ¿me pueden llamar?",from:"Ramón Castillo · WhatsApp (ES)"},
+ {k:'wam',who:"out",t:"Lun 09:20",text:"Hola Ramón, soy Léa, asistente virtual de RD Invest (soy una IA). Con gusto. ¿Prefieres una videollamada de 30 minutos con Luz Soto mañana a las 11:00 (hora de RD)?",from:"Léa"},
+ {k:'wam',who:"in",t:"Lun 09:22",text:"Sí, mañana a las 11 está bien",from:"Ramón Castillo · WhatsApp (ES)"},
+ {k:'card',v:'cal',head:e2("Cita 2 · Google Calendar · Luz Soto","Rendez-vous 2 · Google Calendar · Luz Soto"),sub:e2("agenda del asesor","agenda du conseiller"),rows:[[e2("Cuándo","Quand"),e2("mar 11:00 RD","mar 11h00 RD")],[e2("Invitado","Invité"),"Ramón Castillo"]]},
+ {k:'card',v:'ae',head:e2("Leads antiguos reactivados en AlterEstate","Anciens leads réactivés dans AlterEstate"),sub:e2("sin duplicar","sans doublon"),rows:[[e2("Contactos","Contacts"),e2("se reutilizan; no se crean duplicados (la API los detecta)","réutilisés ; aucun doublon créé (l'API les détecte)")],[e2("Etapa","Étape"),e2("de «Frío» a «Cita agendada»","de « Froid » à « Rendez-vous pris »")],[e2("Resultado lote 1","Résultat lot 1"),e2("2 citas · costo estimado ~US$ 6 por cita (solo canales)","2 rendez-vous · coût estimé ~6 US$ par rendez-vous (canaux seulement)")]],cap:{etapa:e2("Cita agendada","RDV pris")},persist:1}
+ ]};
+var ORDER = ['A','B','C','D','E'];
+/* ───────── Estado y render ───────── */
+var st = { cur:null, i:0, run:false, timer:null, speed: Number(qs.get('speed'))||1, caps:{}, live:null, sesion:'', enVuelo:false, mini:null, lang:UI };
+var scr = $('scr'), stage = $('stage');
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function trunc(u){ return u.replace(/^https?:\/\//,''); }
+
+function renderCap(flashKey){
+  var h='';
+  FIELDS.forEach(function(f){
+    var v = st.caps[f[0]]; v = v!=null ? L(v) : '';
+    h += '<dt>'+esc(T(f[1]))+'</dt><dd class="'+(v?'':'e')+(flashKey===f[0]?' flash':'')+'">'+(v?esc(v):esc(T('pend')))+'</dd>';
+  });
+  $('cap').innerHTML = h;
+}
+function setCap(c){ if(!c) return; var last=null; Object.keys(c).forEach(function(k){ st.caps[k]=c[k]; last=k; }); renderCap(last); }
+
+function chrome(sc){
+  var wide = sc.canal==='mail';
+  stage.classList.toggle('wide', wide);
+  var h = '';
+  if(wide){
+    h = '<div class="mail"><div class="mh"><span>'+esc(UI==='fr'?'Campagne de réactivation · base de leads':'Campaña de reactivación · base de leads')+'</span><span style="font-weight:400;color:#5d6877">'+esc(UI==='fr'?'e-mail + WhatsApp':'correo + WhatsApp')+'</span></div><div class="thr" id="msgs"></div></div>';
+  } else {
+    h = '<div class="wh"><div class="av"><img src="./assets/qurinerca2-rd.png" alt=""></div><div><b>RD Invest Inmobiliaria</b><small>'+esc(UI==='fr'?'Léa · assistante virtuelle (IA)':'Léa · asistente virtual (IA)')+'</small></div></div>'+
+        '<div class="msgs" id="msgs"></div>'+
+        '<div class="inp"><div>'+esc(UI==='fr'?'Message':'Mensaje')+'</div><button class="send" disabled aria-label="Enviar">&#10148;</button></div>';
+  }
+  scr.innerHTML = h;
+  var k = sc.kpi ? (sc.kpi[UI]||sc.kpi.es) : null;
+  $('kpi').innerHTML = k ? '<div><b>'+esc(k[0])+'</b><span>'+esc(k[1])+'</span></div><div><b>'+esc(k[2])+'</b><span>'+esc(k[3])+'</span></div>' : '';
+}
+function msgs(){ return $('msgs'); }
+function scroll(){ var m = msgs(); if(m) m.scrollTop = m.scrollHeight; }
+function add(html){ msgs().insertAdjacentHTML('beforeend', html); scroll(); }
+
+var TRACK = [[e2("Llamada 1","Appel 1")],[e2("Llamada 2","Appel 2")],[e2("Toque 1 · día 0","Relance 1 · jour 0")],[e2("Toque 2 · día 2","Relance 2 · jour 2")],[e2("Toque 3 · día 5","Relance 3 · jour 5")]];
+var TRACKH = [null,
+  e2("Llamada 1 sin respuesta","Appel 1 sans réponse"),
+  e2("Llamada 2 sin respuesta · se activa el seguimiento","Appel 2 sans réponse · la relance se déclenche"),
+  e2("Seguimiento automático · toque 1 de 3 enviado (WhatsApp + correo)","Relance automatique · relance 1 sur 3 envoyée (WhatsApp + e-mail)"),
+  e2("Seguimiento automático · toque 2 de 3 enviado","Relance automatique · relance 2 sur 3 envoyée"),
+  e2("Lead reactivado · toque 3 cancelado","Lead réactivé · relance 3 annulée")];
+var TRACKS = [null,['fail','','','',''],['fail','fail','act','',''],['fail','fail','done','',''],['fail','fail','done','done',''],['fail','fail','done','done','cut']];
+
+function cardHtml(s){
+  var rows = typeof s.rows==='function' ? s.rows() : s.rows;
+  var h = '<div class="cardx '+s.v+'"><div class="h"><span>'+esc(L(s.head))+'</span><span>'+esc(L(s.sub))+'</span></div><dl>';
+  rows.forEach(function(r){ var a=L(r[0]), b=L(r[1]); if(b===''){ h+='<dt style="grid-column:1/-1;color:var(--ink);font-weight:700">'+esc(a)+'</dt>'; } else h += '<dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd>'; });
+  h += '</dl>';
+  if(s.v==='ae') h += '<div class="n">'+esc(T('aeSub'))+' · API REST /leads · /deals</div>';
+  return h + '</div>';
+}
+
+function paintStep(sc, s){
+  if(s.k==='in') add('<div class="m in">'+esc(s.text)+'<time>'+esc(s.t)+' &#10003;&#10003;</time></div>');
+  else if(s.k==='out') add('<div class="m out">'+esc(s.text)+'<time>'+esc(s.t)+'</time></div>');
+  else if(s.k==='tpl') add('<div class="m out tpl"><span class="badge">'+esc(L(s.nota))+'</span><br>'+esc(s.text)+'<time>'+esc(s.t)+'</time></div>');
+  else if(s.k==='sys') add('<div class="sysm'+(s.key?' key':'')+'">'+esc(L(s.text))+'</div>');
+  else if(s.k==='gap') add('<div class="gapm">'+esc(L(s.text))+'</div>');
+  else if(s.k==='ref') add('<div class="ref"><div class="h">'+esc(sc.lead.idioma==='EN'?'You replied to an ad from RD Invest':T('ref_h'))+'</div><div class="b"><b>'+esc(s.title)+'</b><span>'+esc(s.sub)+'</span></div></div>');
+  else if(s.k==='card') add(cardHtml(s));
+  else if(s.k==='mailx') add('<div class="cardx"><div class="h"><span>'+esc(L(s.head))+'</span><span>&#9993;</span></div><dl>'+s.rows.map(function(r){ return '<dt>'+esc(L(r[0]))+'</dt><dd style="font-weight:400">'+esc(L(r[1]))+'</dd>'; }).join('')+'</dl></div>');
+  else if(s.k==='track'){
+    var cls = TRACKS[s.n];
+    add('<div class="track"><div class="th">'+esc(L(TRACKH[s.n]))+'</div><ol>'+TRACK.map(function(t,i){ return '<li class="'+cls[i]+'">'+esc(L(t[0]))+'</li>'; }).join('')+'</ol></div>');
+  }
+  else if(s.k==='props'){
+    s.items.forEach(function(it){ var p = P[it.id];
+      add('<div class="prop"><div class="ph" style="'+(p.img?'background-image:url('+p.img+')':'')+'"></div><div class="pb"><b>'+esc(it.t)+' <span style="display:inline;color:var(--mut);font-weight:400">#'+it.id+'</span></b><span>'+esc(it.s)+'</span><a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(trunc(p.url))+'</a></div></div>'); });
+  }
+  else if(s.k==='mail') add('<div class="em '+(s.dir==='out'?'agente':'')+'"><div class="eh"><b>'+esc(s.subj)+'</b><br>'+esc(UI==='fr'?'De : ':'De: ')+esc(s.from)+' · '+esc(UI==='fr'?'À : ':'Para: ')+esc(s.to)+' · '+esc(s.t)+'</div><div class="ebody">'+esc(s.body)+'</div></div>');
+  else if(s.k==='wam') add('<div class="wam"><small>WhatsApp · '+esc(s.from)+' · '+esc(s.t)+'</small>'+esc(s.text)+'</div>');
+  if(s.cap) setCap(s.cap);
+  if(s.persist) persist(sc);
+  else if(s.cap || s.k==='in') persistParcial(sc);
+}
+
+/* El lead viaja al panel EN CADA PASO del guion, no solo al final (regla de oro 238): entra como «Nuevo», pasa a
+   «Calificando» con cada respuesta, a «Calificado» cuando Léa propone propiedades y a «Cita agendada» con el calendario. */
+function persistParcial(sc){
+  var c = st.caps, l = JSON.parse(JSON.stringify(sc.lead));
+  var v = function(k){ return c[k]!=null ? L(c[k]) : ''; };
+  l.nombre = v('nombre') || (UI==='fr' ? 'Nouveau contact' : 'Contacto nuevo');
+  l.intent = v('intent') || '…'; l.presupuesto = v('presu') || '…'; l.zona = v('zona') || '…'; l.plazo = v('plazo') || '…';
+  l.asesor = v('asesor') || '—';
+  l.estado = c.cita ? 'Cita agendada' : c.props ? 'Calificado' : (c.intent||c.presu||c.zona||c.plazo) ? 'Calificando' : 'Nuevo · conversando';
+  l.resumen = UI==='fr' ? 'Léa qualifie en ce moment…' : 'Léa está calificando en este momento…';
+  l.creado = UI==='fr' ? 'À l’instant' : 'Ahora'; l.ts = Date.now(); l.demo = false; l.escenario = sc.key; l.fromSim = true;
+  l.mensajes = st.i + 1; /* DemoVivo detecta el cambio por `mensajes`: así el panel se repinta con cada dato nuevo, no solo al cambiar de etapa */
+  l.transcript = sc.steps.slice(0, st.i+1).filter(function(x){ return x.k==='in'||x.k==='out'||x.k==='tpl'||x.k==='mail'||x.k==='wam'; }).map(function(x){ return { d:(x.k==='in'||x.dir==='in'||x.who==='in')?'in':'out', t:x.t||'', x:x.text||x.body||'' }; });
+  try{ R.save(l); }catch(e){}
+}
+/* «Escríbele tú»: cada mensaje real deja al lead en el panel con su último mensaje; la etapa de cita la trae el feed de n8n. */
+function persistVivo(ultimo){
+  if(!st.live || !st.sesion) return;
+  st.liveN = (st.liveN||0) + 1;
+  try{ R.save({ id: st.sesion, origen:'simulador', etapa:'conversando', mensajes: st.liveN, ultimo: String(ultimo||'').slice(0,140), idioma: UI }); }catch(e){}
+}
+
+function persist(sc){
+  var l = JSON.parse(JSON.stringify(sc.lead));
+  l.creado = UI==='fr' ? 'À l’instant' : 'Ahora'; l.ts = Date.now(); l.demo = false; l.escenario = sc.key; l.fromSim = true;
+  l.transcript = sc.steps.filter(function(x){ return x.k==='in'||x.k==='out'||x.k==='tpl'||x.k==='mail'||x.k==='wam'; }).map(function(x){ return { d:(x.k==='in'||x.dir==='in'||x.who==='in')?'in':'out', t:x.t||'', x:x.text||x.body||'' }; });
+  try{ R.save(l); }catch(e){}
+}
+
+function typingFor(s){ return s.k==='out'||s.k==='tpl'||(s.k==='wam'&&s.who==='out'); }
+function delayFor(s){
+  var base = s.k==='in' ? 900 : (s.k==='out'||s.k==='tpl') ? 1100+Math.min(1400,(s.text||'').length*8) : s.k==='mail' ? 1400 : s.k==='gap' ? 900 : s.k==='card' ? 1000 : s.k==='props' ? 1100 : 750;
+  return base / st.speed;
+}
+function step(){
+  var sc = st.cur; if(!sc) return;
+  if(st.i >= sc.steps.length){ st.run=false; drawCtl(); return; }
+  var s = sc.steps[st.i];
+  var go = function(){
+    var t = $('tp'); if(t) t.remove();
+    paintStep(sc, s); st.i++; drawCtl();
+    if(st.run) st.timer = setTimeout(step, delayFor(s)*0.75);
+  };
+  if(typingFor(s)){ add('<div class="typing" id="tp"><span></span><span></span><span></span></div>'); st.timer = setTimeout(go, delayFor(s)); }
+  else go();
+}
+function play(){ if(st.live) return; if(st.i >= st.cur.steps.length) restart(); st.run=true; drawCtl(); step(); }
+function pause(){ st.run=false; clearTimeout(st.timer); var t=$('tp'); if(t) t.remove(); drawCtl(); }
+function once(){ pause(); if(st.i < st.cur.steps.length){ var s=st.cur.steps[st.i]; paintStep(st.cur,s); st.i++; } drawCtl(); }
+function restart(){ clearTimeout(st.timer); st.run=false; st.i=0; st.caps={}; chrome(st.cur); renderCap(); drawCtl(); }
+function replay(n){ clearTimeout(st.timer); var was=st.run; st.run=false; st.i=0; st.caps={}; chrome(st.cur); renderCap();
+  for(var j=0;j<n;j++){ paintStep(st.cur, st.cur.steps[j]); st.i++; } drawCtl(); if(was){ st.run=true; st.timer=setTimeout(step,400); } }
+
+function drawCtl(){
+  var c = $('ctl'); if(st.live){ c.innerHTML=''; return; }
+  var fin = st.cur && st.i >= st.cur.steps.length;
+  c.innerHTML = '<button class="btn p" id="b-play">'+esc(st.run?T('pause'):(st.i===0?T('play'):(fin?T('again'):T('cont'))))+'</button>'+
+    '<button class="btn" id="b-next" '+(fin?'disabled':'')+'>'+esc(T('next'))+'</button>'+
+    '<button class="btn" id="b-rst">'+esc(T('reset'))+'</button>'+
+    '<button class="btn" id="b-spd">'+esc(T('speed'))+' '+st.speed+'x</button>';
+  $('b-play').onclick = function(){ st.run ? pause() : play(); };
+  $('b-next').onclick = once;
+  $('b-rst').onclick = restart;
+  $('b-spd').onclick = function(){ st.speed = st.speed===1?2:(st.speed===2?4:1); drawCtl(); };
+  $('modo').innerHTML = T('modo');
+}
+
+function pick(key){
+  pause(); st.live = null; st.cur = S[key]; st.i=0; st.caps={}; st.run=false;
+  document.querySelectorAll('.esc').forEach(function(b){ b.classList.toggle('on', b.dataset.k===key); });
+  chrome(st.cur); renderCap(); drawCtl();
+  history.replaceState(null,'', '?e='+key+(qs.get('mock')==='1'?'&mock=1':'')+(UI==='fr'?'&ui=fr':''));
+}
+
+/* ───────── Escríbele tú ───────── */
+var MINI = {
+ es:{ hi:"Hola, soy Léa, asistente virtual de RD Invest (soy una IA). Te ayudo a encontrar tu propiedad en República Dominicana. ¿Cómo te llamas?",
+      q:["¿Buscas para invertir o para vivir?","¿Qué presupuesto aproximado tienes, en USD?","¿En qué zona: Punta Cana, Santo Domingo u otra?","¿En qué plazo te gustaría comprar: 3 meses, 6 meses o el próximo año?"],
+      safe:"No tengo cifras de rentabilidad, impuestos ni financiamiento aprobado: no están publicados y no los invento. Un asesor te lo explica en una videollamada.",
+      end:"Gracias. Ya dejé tu caso listo: un asesor te contacta para una videollamada de 30 minutos, en horario de lunes a sábado." },
+ fr:{ hi:"Bonjour, ici Léa, l'assistante virtuelle de RD Invest (je suis une IA). Je vous aide à trouver votre bien en République dominicaine. Comment vous appelez-vous ?",
+      q:["Cherchez-vous pour investir ou pour habiter ?","Quel budget approximatif avez-vous, en USD ?","Dans quelle zone : Punta Cana, Saint-Domingue ou autre ?","Dans quel délai souhaitez-vous acheter : 3 mois, 6 mois ou l'année prochaine ?"],
+      safe:"Je n'ai pas de chiffres de rentabilité, de fiscalité ni de financement accordé : ils ne sont pas publiés et je ne les invente pas. Un conseiller vous l'expliquera en visio.",
+      end:"Merci. Votre dossier est prêt : un conseiller vous contactera pour une visio de 30 minutes, du lundi au samedi." },
+ en:{ hi:"Hi, I'm Léa, RD Invest's virtual assistant (an AI). I can help you find a property in the Dominican Republic. What's your name?",
+      q:["Are you looking to invest or to live there?","What approximate budget do you have, in USD?","Which area: Punta Cana, Santo Domingo or other?","What timeframe: 3 months, 6 months or next year?"],
+      safe:"I don't have return, tax or approved-financing figures: they aren't published and I won't make them up. An advisor can explain it on a video call.",
+      end:"Thanks. Your case is ready: an advisor will contact you for a 30-minute video call, Monday to Saturday." }
+};
+function det(t, prev){ if(/\b(bonjour|bonsoir|je |vous|merci|oui|projet|appartement|acheter|investir)\b|[éèçùà]/i.test(t)) return 'fr';
+  if(/\b(hi|hello|the|i'm|i am|looking|budget is|buy|invest|how|what|can)\b/i.test(t)) return 'en';
+  if(/\b(hola|quiero|busco|para|comprar|invertir|tengo|precio|gracias|sí|si)\b|[ñ¿¡]/i.test(t)) return 'es'; return prev; }
+function miniBot(txt){
+  var m = st.mini; m.lang = det(txt, m.lang); var M = MINI[m.lang];
+  var safe = /rentab|rendement|return|airbnb|roi|impuest|imp[oô]t|tax|confotur|financ|entrega|livraison|delivery/i.test(txt);
+  var out = '';
+  if(m.n>=M.q.length+1) return M.end;
+  var q = m.n===0 ? null : M.q[m.n-1];
+  var nxt = M.q[m.n]; m.n++;
+  if(m.n>M.q.length) return (safe?M.safe+' ':'')+M.end;
+  return (safe?M.safe+' ':'')+nxt;
+}
+function liveStart(){
+  pause(); st.cur = null; st.live = true; st.caps={}; st.i=0; if(qs.get('mock')!=='1' && CHAT_URL && /^https?:$/.test(location.protocol)) MOCK=false;
+  st.sesion = 'simwa_' + Math.random().toString(36).slice(2,10); st.liveN = 0;
+  st.mini = { n:0, lang:UI };
+  document.querySelectorAll('.esc').forEach(function(b){ b.classList.toggle('on', b.dataset.k==='LIVE'); });
+  stage.classList.remove('wide');
+  scr.innerHTML = '<div class="wh"><div class="av"><img src="./assets/qurinerca2-rd.png" alt=""></div><div><b>RD Invest Inmobiliaria</b><small>'+esc(T('live'))+' · '+(MOCK?(UI==='fr'?'scénario minimal':'guion mínimo'):(UI==='fr'?'IA en direct':'IA en vivo'))+'</small></div></div><div class="msgs" id="msgs"></div><form class="inp" id="f"><input id="ti" autocomplete="off" placeholder="'+esc(T('ph'))+'" aria-label="Mensaje"><button class="send" type="submit" aria-label="Enviar">&#10148;</button></form>';
+  $('kpi').innerHTML=''; $('ctl').innerHTML='';
+  $('modo').innerHTML = MOCK ? T('livemock') : T('livereal');
+  renderCap();
+  add('<div class="m out">'+esc(MINI[UI].hi)+'<time>'+(UI==='fr'?'à l’instant':'ahora')+'</time></div>');
+  $('f').onsubmit = function(ev){ ev.preventDefault(); var v=$('ti').value.trim(); if(!v||st.enVuelo) return; $('ti').value='';
+    add('<div class="m in">'+esc(v)+'<time>'+(UI==='fr'?'à l’instant':'ahora')+' &#10003;&#10003;</time></div>');
+    if(st.mini.n===0) setCap({nombre:v}); else { var keys=['intent','presu','zona','plazo']; if(keys[st.mini.n-1]) { var o={}; o[keys[st.mini.n-1]]=v; setCap(o); } }
+    persistVivo(v);
+    send(v); };
+  history.replaceState(null,'', '?e=LIVE'+(qs.get('mock')==='1'?'&mock=1':'')+(UI==='fr'?'&ui=fr':''));
+}
+function send(txt){
+  st.enVuelo = true; add('<div class="typing" id="tp"><span></span><span></span><span></span></div>');
+  var done = function(out, err){ var t=$('tp'); if(t) t.remove(); st.enVuelo=false;
+    add(out ? '<div class="m out">'+esc(out)+'<time>'+(UI==='fr'?'à l’instant':'ahora')+'</time></div>' : '<div class="sysm">'+esc(err||'—')+'</div>'); };
+  if(MOCK){ setTimeout(function(){ done(miniBot(txt)); }, 700); return; }
+  var caer = function(motivo){ MOCK = true; st.mini.n = Math.min(st.mini.n, 4);
+    add('<div class="sysm">'+esc(motivo+(UI==='fr'?' Je continue avec le scénario de démonstration.':' Sigo con el guion de muestra.'))+'</div>');
+    $('modo').innerHTML = T('livefall');
+    setTimeout(function(){ done(miniBot(txt)); }, 500); };
+  if(typeof window.RDINVEST_LIVE_SEND === 'function'){
+    var fin = false;
+    var tmr = setTimeout(function(){ if(fin) return; fin = true; var t=$('tp'); if(t) t.remove(); st.enVuelo=false; caer(UI==='fr'?"Léa a mis plus de 30 s à répondre.":"Léa tardó más de 30 s."); }, 30000);
+    window.RDINVEST_LIVE_SEND(CHAT_URL, txt, st.sesion).then(function(o){ if(fin) return; fin=true; clearTimeout(tmr); if(o) done(o); else { var t=$('tp'); if(t) t.remove(); st.enVuelo=false; caer(UI==='fr'?"Réponse vide.":"Respuesta vacía."); } },
+      function(){ if(fin) return; fin=true; clearTimeout(tmr); var t=$('tp'); if(t) t.remove(); st.enVuelo=false; caer(UI==='fr'?"Pas de connexion avec Léa.":"No hay conexión con Léa."); });
+  } else { var t0=$('tp'); if(t0) t0.remove(); st.enVuelo=false; caer(UI==='fr'?"Le mode en direct n'est pas disponible.":"El modo en vivo no está disponible."); }
+}
+
+/* ───────── Interfaz estática e idioma ───────── */
+function drawStatic(){
+  document.documentElement.lang = UI;
+  $('tag').textContent = T('tag'); $('h-esc').textContent = T('esc'); $('n-hor').textContent = T('hor');
+  $('h-cap').textContent = T('cap'); $('capnote').textContent = T('capnote'); $('foot').textContent = T('foot');
+  var cur = (st.live ? 'LIVE' : (st.cur && st.cur.key));
+  var h='';
+  ORDER.forEach(function(k){ var s=S[k]; h += '<button class="esc'+(cur===k?' on':'')+'" data-k="'+k+'"><b><i>'+k+'</i>'+esc(L(s.tt))+'</b><span>'+esc(L(s.sub))+'</span></button>'; });
+  h += '<button class="esc live'+(cur==='LIVE'?' on':'')+'" data-k="LIVE"><b><i>&#9998;</i>'+esc(T('live'))+'</b><span>'+esc(T('livesub'))+'</span></button>';
+  $('escs').innerHTML = h;
+  document.querySelectorAll('.esc').forEach(function(b){ b.onclick = function(){ b.dataset.k==='LIVE' ? liveStart() : pick(b.dataset.k); }; });
+  document.querySelectorAll('.lang button').forEach(function(b){ b.classList.toggle('on', b.dataset.l===UI); });
+  renderCap();
+}
+document.querySelectorAll('.lang button').forEach(function(b){ b.onclick = function(){
+  if(b.dataset.l===UI) return; UI = b.dataset.l; try{ localStorage.setItem('rdi:ui', UI); }catch(e){}
+  var n = st.i; drawStatic();
+  if(st.live){ liveStart(); } else if(st.cur){ var wasRun=st.run; replay(n); if(wasRun){} history.replaceState(null,'', '?e='+st.cur.key+(UI==='fr'?'&ui=fr':'')); }
+}; });
+
+(function(){
+  R.nav('wa', $('nav'));
+  drawStatic();
+  var e = (qs.get('e')||'A').toUpperCase();
+  if(e==='LIVE') liveStart(); else pick(S[e]?e:'A');
+  if(qs.get('auto')==='1' && st.cur) play();
+})();
+window.__rdiTest = { S:S, st:st };
+})();
+</script>
+</body>
+</html>

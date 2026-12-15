@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel del dueño · RD Invest · demo IJV</title>
+<style>
+/* Estética Rantia (tema CALMA) en CSS estático. Único hook de color: --primary = rojo RD Invest (#9E0404). */
+:root{
+  --background:#f6f8fb;--card:#fff;--foreground:#101725;--border:#e3e8f0;--muted:#eef2f7;--muted-fg:#5a6473;
+  --primary:#9E0404;--primary-fg:#fff;
+  --primary-soft:color-mix(in oklab,var(--primary) 8%,white);
+  --primary-edge:color-mix(in oklab,var(--primary) 40%,white);
+  --ring:color-mix(in oklab,var(--primary) 40%,transparent);
+  --blue:#003F73;
+  --sev-peligro:#fef2f2;--sev-peligro-fg:#b91c1c;--sev-peligro-borde:#fecaca;--sev-peligro-punto:#dc2626;
+  --sev-aviso:#fffbeb;--sev-aviso-fg:#92400e;--sev-aviso-borde:#fde68a;--sev-aviso-punto:#d97706;
+  --sev-exito:#ecfdf5;--sev-exito-fg:#065f46;--sev-exito-borde:#a7f3d0;--sev-exito-punto:#059669;
+  --sev-info:#eff6ff;--sev-info-fg:#1d4ed8;--sev-info-borde:#bfdbfe;--sev-info-punto:#2a78d6;
+  --sev-neutro:#eef2f7;--sev-neutro-fg:#5a6473;--sev-neutro-borde:#e3e8f0;--sev-neutro-punto:#94a3b8;
+  --chart-rail:#eef2f7;--radius-card:12px;
+  --font:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);color:var(--foreground);background:var(--background);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;box-shadow:0 0 0 4px var(--ring)}
+.top{background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:8px 24px;flex-wrap:wrap}
+.top img.lg{width:44px;height:44px;display:block}
+.rdi-nav{display:flex;gap:4px;flex-wrap:wrap}
+.rdi-nav a{color:#27313f;text-decoration:none;font-size:13px;font-weight:500;padding:7px 13px;border-radius:999px}
+.rdi-nav a:hover{background:var(--muted)}
+.rdi-nav a.on{background:var(--primary);color:#fff}
+.top .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.leyenda{background:var(--sev-info);border-bottom:1px solid var(--sev-info-borde);color:var(--sev-info-fg);padding:9px 24px;font-size:13px}
+.leyenda b{font-weight:600}
+main{padding:24px}
+.wrap{max-width:1500px;margin:0 auto}
+h1{font:500 22px var(--font);margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted-fg);margin:0 0 16px;max-width:75ch}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;border:1px solid;font-size:12px;font-weight:500;white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.peligro{background:var(--sev-peligro);color:var(--sev-peligro-fg);border-color:var(--sev-peligro-borde)}
+.chip.aviso{background:var(--sev-aviso);color:var(--sev-aviso-fg);border-color:var(--sev-aviso-borde)}
+.chip.exito{background:var(--sev-exito);color:var(--sev-exito-fg);border-color:var(--sev-exito-borde)}
+.chip.info{background:var(--sev-info);color:var(--sev-info-fg);border-color:var(--sev-info-borde)}
+.chip.neutro{background:var(--sev-neutro);color:var(--sev-neutro-fg);border-color:var(--sev-neutro-borde)}
+.chip.ej{height:22px;background:#fff7e0;color:#7a5200;border-color:#f0d98a}.chip.ej::before{display:none}
+.chip.nuevo{margin-left:8px;height:18px;font-size:11px;padding:0 7px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-card)}
+.bar-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:7px 16px;font-size:13px;font-weight:500;color:var(--muted-fg);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--primary);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{padding:14px 16px;min-width:0}
+.kpi .t{color:var(--muted-fg);font-size:13px}
+.kpi b{display:block;font:500 28px var(--font);letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--muted-fg);font-size:12px}
+.kpi.dark b{color:var(--primary)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.card h2{margin:0;font:500 14px var(--font)}
+.hd{padding:14px 16px 4px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.def{padding:0 16px 4px;color:var(--muted-fg);font-size:12.5px}
+.bars{padding:10px 16px 16px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:120px 1fr 78px;align-items:center;gap:10px;font-size:13px}
+.bar .rail{height:10px;border-radius:6px;background:var(--chart-rail);overflow:hidden}
+.bar .fill{display:block;height:100%;border-radius:6px;background:var(--primary)}
+.bar.b2 .fill{background:var(--blue)}
+.bar .v{font:500 12px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg);text-align:right;padding:0 12px;height:36px;background:#fff;border-bottom:1px solid var(--border);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px 12px;border-bottom:1px solid #eef2f7;height:40px;font-size:13px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td small{display:block;color:var(--muted-fg);font-size:12px}
+tr.tot td{font-weight:600;background:var(--background)}
+.seq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 16px 4px}
+.seq div{background:var(--muted);border-radius:10px;padding:10px;text-align:center;min-width:0}
+.seq b{display:block;font:500 22px var(--font)}
+.seq span{font-size:12px;color:var(--muted-fg)}
+.seq div.hl{background:var(--primary-soft);border:1px solid var(--primary-edge)}
+.note{padding:6px 16px 14px;color:var(--muted-fg);font-size:12.5px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:12px;align-items:start}
+.ph{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.flt{display:flex;gap:6px;flex-wrap:wrap}
+.flt button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--muted);color:#27313f;font-size:13px;cursor:pointer}
+.flt button[aria-pressed=true]{background:var(--primary);color:#fff;border-color:var(--primary)}
+.lc{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef2f7;background:#fff;padding:11px 16px;cursor:pointer;color:inherit}
+.lc:hover{background:var(--background)}
+.lc.sel{background:var(--primary-soft)}
+.lc .l1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.lc .l1 b{font-weight:500;font-size:14px}
+.lc .l2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:5px;color:var(--muted-fg);font-size:12.5px}
+.vacio{padding:28px 16px;text-align:center;color:var(--muted-fg)}
+.detail{padding:16px;position:sticky;top:12px}
+.detail h2{font:500 18px var(--font);margin:0 0 2px}
+.detail dl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:12px 0;font-size:13px}
+.detail dt{color:var(--muted-fg)}.detail dd{margin:0;font-weight:500;min-width:0;word-wrap:break-word}
+.tr{background:var(--background);border:1px solid var(--border);border-radius:10px;padding:10px;max-height:240px;overflow:auto;font-size:12.5px}
+.tr p{margin:0 0 6px}.tr p.in{color:#0d5a3a}.tr p b{font-weight:600}
+.pie{margin-top:14px;color:var(--muted-fg);font-size:12px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.row3,.row2{grid-template-columns:minmax(0,1fr)}.work{grid-template-columns:minmax(0,1fr)}.detail{position:static}}
+@media(max-width:600px){main{padding:14px 12px}.top{padding:8px 12px}.leyenda{padding:9px 12px}.kpi b{font-size:23px}.bar{grid-template-columns:96px 1fr 62px}.seq{grid-template-columns:repeat(2,1fr)}.detail dl{grid-template-columns:96px 1fr}}
+.lc.vivo-flash{animation:vivoFlash 2.4s ease-out}
+@keyframes vivoFlash{0%{background:#fde68a}100%{background:#fff}}
+.vivo-toast{position:fixed;right:20px;bottom:20px;z-index:50;max-width:340px;background:#0f172a;color:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;box-shadow:0 10px 30px rgba(15,23,42,.25);transform:translateY(12px);opacity:0;transition:opacity .25s,transform .25s}
+.vivo-toast.on{opacity:1;transform:none}
+.vivo-toast b{display:block;font-weight:500;margin-bottom:2px}
+.vivo-dot{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#15803d;font-weight:500}
+.vivo-dot:before{content:"";width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:vivoPulso 1.6s infinite}
+@keyframes vivoPulso{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+@media (prefers-reduced-motion:reduce){.lc.vivo-flash,.vivo-dot:before{animation:none}.lc.vivo-flash{background:#fef3c7}.vivo-toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="lg" src="./assets/ugp9jwbzd7-rd.png" alt="RD Invest">
+  <div id="nav"></div>
+  <div class="sp"><span class="chip ej">Datos de ejemplo</span></div>
+</header>
+<div class="leyenda"><b>Así se ve encima de tu AlterEstate:</b> el lead, la etapa y las notas se escriben en tu AlterEstate. Este panel lo complementa con lo que AlterEstate no mide: tiempo de respuesta, seguimiento automático y costo por cita. No lo reemplaza.</div>
+<main><div class="wrap">
+  <div class="bar-top">
+    <div>
+      <h1>Diagnóstico para sentarte con tu equipo</h1>
+      <p class="sub" style="margin:0">Lo que pediste: ver, del mes o del día, cuántos leads llegaron, cuántas citas hay y qué resultado tiene cada asesor, para saber a quién apoyar.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Periodo"><button id="p-mes" aria-pressed="true">Mes</button><button id="p-dia" aria-pressed="false">Hoy</button></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="row2">
+    <section class="card"><div class="hd"><h2>Embudo</h2><span class="chip neutro" id="emb-chip"></span></div><div class="def">De lead de Meta a venta. Cada paso sale de AlterEstate y del registro de Léa.</div><div class="bars" id="embudo"></div></section>
+    <section class="card"><div class="hd"><h2>Por asesor</h2><span class="chip neutro">4 asesores</span></div><div class="def">Solo lo que cada uno recibió de Léa ya calificado.</div><div class="tw"><table><thead><tr><th>Asesor</th><th>Leads</th><th>Citas</th><th>Asistencia</th><th>Ventas</th><th>Respuesta</th></tr></thead><tbody id="asesores"></tbody></table></div></section>
+  </div>
+
+  <div class="row3">
+    <section class="card"><div class="hd"><h2>Leads por idioma</h2></div><div class="bars" id="idioma"></div></section>
+    <section class="card"><div class="hd"><h2>Leads por zona</h2></div><div class="bars" id="zona"></div></section>
+    <section class="card"><div class="hd"><h2>En seguimiento automático</h2><span class="chip aviso" id="seq-chip"></span></div>
+      <div class="def">Tras la 2.ª llamada sin respuesta. Máximo 3 toques.</div>
+      <div class="seq" id="seq"></div>
+      <div class="note">Cada plantilla fuera de la ventana de 24 h se paga a Meta; por eso son 3 toques espaciados y luego se corta.</div></section>
+  </div>
+
+  <div class="work">
+    <section class="card">
+      <div class="ph"><h2 id="l-titulo">Leads</h2><div class="flt" id="flt" role="group" aria-label="Filtro"></div></div>
+      <div id="lista"></div>
+    </section>
+    <aside class="card detail" id="detalle"></aside>
+  </div>
+  <p class="pie">Todos los números, nombres y teléfonos son ficticios. Costos calculados sobre US$ 2,500 al mes de inversión en Meta (la cifra que indicaste). La señal de ventas hacia Meta (API de Conversiones) se configura al activar las campañas: aquí aún no aparece.</p>
+</div></main>
+
+<script src="./config.js"></script>
+<script src="./demo-vivo.js"></script>
+<script src="./shared.js"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var R = window.RDI;
+R.nav('panel', $('nav'));
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var INV = R.TARIFAS.inversion_meta_mes;
+
+var DATA = {
+ mes:{ lbl:'este mes', inv:INV, leads:1240, cont5:1079, calif:186, citas:74, visitas:52, ventas:12, meta:15,
+  asesores:[['Fednica Kola','FR',62,26,20,5,'14 min'],['Withney Breleur','FR',48,18,14,3,'22 min'],['Luz Soto','ES',44,18,11,3,'9 min'],['Nikaulis Almonte','ES',32,12,7,1,'41 min']],
+  idioma:[['Francés',68],['Español',24],['Inglés',8]], zona:[['Punta Cana',46],['Santo Domingo',29],['Juan Dolio',9],['Otra / sin definir',16]],
+  seq:{t1:112,t2:64,t3:31,reac:38,baja:9} },
+ dia:{ lbl:'hoy', inv:INV/30, leads:41, cont5:36, calif:6, citas:3, visitas:2, ventas:0, meta:0.5,
+  asesores:[['Fednica Kola','FR',2,1,1,0,'12 min'],['Withney Breleur','FR',2,1,0,0,'18 min'],['Luz Soto','ES',1,1,1,0,'8 min'],['Nikaulis Almonte','ES',1,0,0,0,'35 min']],
+  idioma:[['Francés',66],['Español',24],['Inglés',10]], zona:[['Punta Cana',49],['Santo Domingo',27],['Juan Dolio',7],['Otra / sin definir',17]],
+  seq:{t1:6,t2:4,t3:2,reac:2,baja:0} }
+};
+var per = 'mes';
+var fil = 'todos', sel = null;
+
+function n(x){ return x.toLocaleString('en-US'); }
+function pct(a,b){ return b? Math.round(a*1000/b)/10 : 0; }
+function bars(el, rows, cls){ var mx = Math.max.apply(null, rows.map(function(r){ return r[1]; }));
+  el.innerHTML = rows.map(function(r){ return '<div class="bar '+(cls||'')+'"><span>'+esc(r[0])+'</span><span class="rail"><span class="fill" style="width:'+(mx?r[1]/mx*100:0)+'%"></span></span><span class="v">'+esc(r[2]!=null?r[2]:r[1])+'</span></div>'; }).join(''); }
+
+function draw(){
+  var d = DATA[per];
+  var cl = d.leads? d.inv/d.leads : 0, cc = d.citas? d.inv/d.citas : 0, cv = d.ventas? d.inv/d.ventas : 0;
+  var K = [
+   ['Leads '+d.lbl, n(d.leads), 'de Meta, formulario y WhatsApp', ''],
+   ['Contactados en menos de 5 min', pct(d.cont5,d.leads)+' %', n(d.cont5)+' de '+n(d.leads)+' · Léa responde a cualquier hora', 'dark'],
+   ['Calificados', n(d.calif), pct(d.calif,d.leads)+' % de los leads · con las 4 preguntas', ''],
+   ['Citas agendadas', n(d.citas), 'videollamada o visita, en el calendario del asesor', 'dark'],
+   ['Ventas', n(d.ventas), per==='mes' ? 'meta que mencionaste: ~'+d.meta+' al mes' : 'ventas cerradas hoy', ''],
+   ['Costo por lead', R.usd2(cl), 'sobre '+R.usd(d.inv)+' de Meta '+(per==='mes'?'al mes':'prorrateados por día'), ''],
+   ['Costo por cita', d.citas?R.usd2(cc):'—', 'inversión en Meta ÷ citas', ''],
+   ['Costo por venta', d.ventas?R.usd(cv):'—', 'inversión en Meta ÷ ventas', '']
+  ];
+  $('kpis').innerHTML = K.map(function(k){ return '<div class="card kpi '+k[3]+'"><div class="t">'+esc(k[0])+'</div><b>'+esc(k[1])+'</b><small>'+esc(k[2])+'</small></div>'; }).join('');
+
+  $('emb-chip').textContent = pct(d.ventas,d.leads)+' % lead → venta';
+  bars($('embudo'), [['Lead',d.leads,n(d.leads)],['Contactado',Math.round(d.leads*0.92),n(Math.round(d.leads*0.92))],['Calificado',d.calif,n(d.calif)],['Cita',d.citas,n(d.citas)],['Visita / videollamada',d.visitas,n(d.visitas)],['Venta',d.ventas,n(d.ventas)]]);
+
+  var tot=[0,0,0,0], h='';
+  d.asesores.forEach(function(a){ tot[0]+=a[2]; tot[1]+=a[3]; tot[2]+=a[4]; tot[3]+=a[5];
+    h += '<tr><td>'+esc(a[0])+'<small>equipo '+(a[1]==='FR'?'francés':'español')+'</small></td><td>'+a[2]+'</td><td>'+a[3]+'</td><td>'+(a[3]?Math.round(a[4]*100/a[3])+' %':'—')+'</td><td>'+a[5]+'</td><td>'+esc(a[6])+'</td></tr>'; });
+  h += '<tr class="tot"><td>Total</td><td>'+tot[0]+'</td><td>'+tot[1]+'</td><td>'+(tot[1]?Math.round(tot[2]*100/tot[1])+' %':'—')+'</td><td>'+tot[3]+'</td><td></td></tr>';
+  $('asesores').innerHTML = h;
+
+  bars($('idioma'), d.idioma.map(function(r){ return [r[0], r[1], r[1]+' %']; }), 'b2');
+  bars($('zona'), d.zona.map(function(r){ return [r[0], r[1], r[1]+' %']; }));
+  var s = d.seq;
+  $('seq-chip').textContent = (s.t1+s.t2+s.t3)+' en secuencia';
+  $('seq').innerHTML = '<div><b>'+s.t1+'</b><span>Toque 1 · día 0</span></div><div><b>'+s.t2+'</b><span>Toque 2 · día 2</span></div><div><b>'+s.t3+'</b><span>Toque 3 · día 5, con opción de salir</span></div><div class="hl"><b>'+s.reac+'</b><span>Reactivados '+d.lbl+'</span></div>';
+}
+
+function chipEstado(l){ var e=l.estado||''; var c = /Venta|Visita realizada/.test(e)?'exito':/Cita|Reactivado|Visita agendada/.test(e)?'info':/seguimiento/i.test(e)?'aviso':/Nutrici/.test(e)?'neutro':'neutro'; return '<span class="chip '+c+'">'+esc(e)+'</span>'; }
+var FILT = [['todos','Todos'],['nuevos','Nuevos de la demo'],['seg','En seguimiento'],['cita','Con cita'],['nutri','Nutrición']];
+function drawLista(){
+  var all = R.leads();
+  var vis = all.filter(function(l){
+    if(fil==='nuevos') return !l.demo;
+    if(fil==='seg') return /seguimiento/i.test(l.estado);
+    if(fil==='cita') return /Cita|Visita|Reactivado/.test(l.estado);
+    if(fil==='nutri') return /Nutrici/.test(l.estado);
+    return true; });
+  $('flt').innerHTML = FILT.map(function(f){ return '<button data-f="'+f[0]+'" aria-pressed="'+(fil===f[0])+'">'+f[1]+'</button>'; }).join('');
+  document.querySelectorAll('#flt button').forEach(function(b){ b.onclick=function(){ fil=b.dataset.f; drawLista(); }; });
+  $('l-titulo').innerHTML = 'Leads ('+vis.length+')' + (R.vivo ? ' <span class="vivo-dot" title="Se actualiza solo: simulador, chat de la web y celulares">En vivo</span>' : '');
+  if(!vis.length){ $('lista').innerHTML = '<div class="vacio">Aún no hay leads de la demo. Corre un escenario en <a href="whatsapp.html" style="color:var(--primary)">WhatsApp</a> y aparecerá aquí como «nuevo».</div>'; $('detalle').innerHTML=''; return; }
+  if(!sel || !vis.some(function(l){ return l.id===sel; })) sel = vis[0].id;
+  $('lista').innerHTML = vis.map(function(l){
+    return '<button class="lc'+(l.id===sel?' sel':'')+'" data-id="'+esc(l.id)+'"><div class="l1"><b>'+esc(l.nombre)+(l.demo?'':'<span class="chip info nuevo">nuevo</span>')+'</b>'+chipEstado(l)+'</div>'+
+      '<div class="l2"><span>'+esc(l.idioma)+'</span><span>·</span><span>'+esc(l.zona)+'</span><span>·</span><span>'+esc(l.presupuesto)+'</span><span>·</span><span>'+esc(l.asesor||'—')+'</span><span>·</span><span>'+esc(l.creado||'')+'</span></div></button>'; }).join('');
+  document.querySelectorAll('.lc').forEach(function(b){ b.onclick=function(){ sel=b.dataset.id; drawLista(); }; });
+  var l = vis.filter(function(x){ return x.id===sel; })[0];
+  var tr = (l.transcript||[]).map(function(m){ return '<p class="'+m.d+'"><b>'+(m.d==='in'?esc(l.nombre.split(' ')[0]):'Léa')+':</b> '+esc(m.x)+'</p>'; }).join('');
+  $('detalle').innerHTML = '<h2>'+esc(l.nombre)+(l.demo?'':'<span class="chip info nuevo">nuevo</span>')+'</h2><div>'+chipEstado(l)+(l.toque?' <span class="chip aviso">toque '+l.toque+' de 3</span>':'')+'</div>'+
+   '<dl><dt>Idioma · país</dt><dd>'+esc(l.idioma)+' · '+esc(l.pais||'')+'</dd><dt>Teléfono</dt><dd>'+esc(l.tel||'')+'</dd><dt>Origen</dt><dd>'+esc(l.origen||'')+'</dd><dt>¿Invertir o vivir?</dt><dd>'+esc(l.intent||'')+'</dd><dt>Presupuesto</dt><dd>'+esc(l.presupuesto||'')+'</dd><dt>Zona · plazo</dt><dd>'+esc(l.zona||'')+' · '+esc(l.plazo||'')+'</dd><dt>Asesor</dt><dd>'+esc(l.asesor||'—')+'</dd></dl>'+
+   '<div style="font-weight:500;margin-bottom:4px">Resumen de Léa</div><p style="margin:0 0 10px;color:var(--muted-fg);font-size:13px">'+esc(l.resumen||'')+'</p>'+
+   (tr?'<div style="font-weight:500;margin-bottom:4px">Conversación</div><div class="tr">'+tr+'</div>':'')+
+   '<p class="pie">Esta ficha vive en tu AlterEstate: aquí solo se muestra.</p>';
+}
+$('p-mes').onclick = function(){ per='mes'; $('p-mes').setAttribute('aria-pressed','true'); $('p-dia').setAttribute('aria-pressed','false'); draw(); };
+$('p-dia').onclick = function(){ per='dia'; $('p-dia').setAttribute('aria-pressed','true'); $('p-mes').setAttribute('aria-pressed','false'); draw(); };
+if(/[?&]p=dia/.test(location.search)){ per='dia'; $('p-dia').setAttribute('aria-pressed','true'); $('p-mes').setAttribute('aria-pressed','false'); }
+if(/[?&]f=nuevos/.test(location.search)) fil='nuevos';
+draw(); drawLista();
+
+/* En vivo (regla de oro 238): cuando un lead entra o avanza —en el simulador, en el chat de la web o desde el celular
+   del prospecto— la lista se vuelve a pintar sola, la fila parpadea y aparece un aviso. Sin recargar la página. */
+var toastT = null;
+function toast(t, sub){
+  var el = $('vivo-toast'); if(!el){ el = document.createElement('div'); el.id='vivo-toast'; el.className='vivo-toast'; el.setAttribute('role','status'); el.style.cursor='pointer'; el.title='Ver el lead';
+    el.onclick = function(){ el.classList.remove('on'); var t = $('l-titulo'); if(t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' }); };
+    document.body.appendChild(el); }
+  el.innerHTML = '<b>'+esc(t)+'</b>'+esc(sub||''); el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove('on'); }, 4500);
+}
+R.onChange(function(ev){
+  var ids = (ev.nuevos||[]).concat(ev.cambiados||[]);
+  if(ev.inicial || !ids.length){ drawLista(); return; }
+  sel = ids[0];
+  if(fil!=='todos' && fil!=='nuevos') fil = 'nuevos';
+  drawLista();
+  ids.forEach(function(id){ var b = document.querySelector('.lc[data-id="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]'); if(b){ b.classList.remove('vivo-flash'); void b.offsetWidth; b.classList.add('vivo-flash'); } });
+  var l = R.leads().filter(function(x){ return x.id===ids[0]; })[0];
+  if(l) toast(((ev.nuevos||[]).indexOf(l.id)>=0 ? 'Nuevo lead: ' : 'Lead actualizado: ') + l.nombre, l.estado + (l.asesor && l.asesor!=='—' ? ' · ' + l.asesor : ''));
+});
+})();
+</script>
+</body>
+</html>
